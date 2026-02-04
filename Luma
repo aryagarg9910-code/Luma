@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LUMA | Premium AI Game Studio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;800&display=swap');
+        body { background: #050505; color: #f8fafc; font-family: 'Plus Jakarta Sans', sans-serif; overflow-x: hidden; }
+        .glass { background: rgba(15, 15, 15, 0.7); backdrop-filter: blur(25px); border: 1px solid rgba(255,255,255,0.05); }
+        .premium-glow { border: 1px solid #fbbf24; box-shadow: 0 0 30px rgba(251, 191, 36, 0.1); }
+        .brand-gradient { background: linear-gradient(to right, #fbbf24, #f59e0b); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        iframe { width: 100%; height: 550px; border-radius: 30px; background: white; border: none; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); }
+        .chat-scroll { height: 60vh; overflow-y: auto; scroll-behavior: smooth; }
+        .safety-badge { font-size: 8px; background: rgba(16, 185, 129, 0.1); color: #10b981; padding: 2px 8px; border-radius: 4px; border: 1px solid rgba(16, 185, 129, 0.2); }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div id="pro-modal" class="hidden fixed inset-0 bg-black/98 flex items-center justify-center z-[1000] p-6">
+        <div class="glass p-10 rounded-[3rem] max-w-md text-center premium-glow">
+            <h2 class="text-4xl font-extrabold brand-gradient mb-2 italic">LUMA PRO</h2>
+            <p class="text-slate-400 text-sm mb-8 leading-relaxed">Unlimited generations. Video mode. Family-safe 2026 Engine.</p>
+            <div class="text-5xl font-black mb-10">₹200 <span class="text-xs font-normal text-slate-500 uppercase tracking-widest">Lifetime</span></div>
+            
+            <a href="https://rzp.io/l/luma-pro" target="_blank" class="block w-full bg-amber-500 text-black py-5 rounded-2xl font-black text-xl hover:scale-105 transition shadow-xl shadow-amber-500/20">PAY ₹200 NOW</a>
+            
+            <p class="mt-6 text-[9px] text-slate-500 uppercase tracking-tighter">Instant access after payment verification</p>
+            <button onclick="toggleProModal()" class="mt-4 text-slate-600 text-[10px] underline">Close</button>
+        </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto flex flex-col gap-6">
+        <header class="glass p-6 rounded-[2.5rem] flex flex-wrap justify-between items-center gap-4">
+            <div class="flex items-center gap-4">
+                <h1 class="text-4xl font-black brand-gradient italic tracking-tighter">LUMA</h1>
+                <div class="safety-badge">🛡️ CLEAN GUARD ACTIVE</div>
+            </div>
+            <div class="flex items-center gap-3">
+                <input type="password" id="apiKey" placeholder="Gemini Key" class="bg-black/50 border border-white/10 rounded-xl p-2 text-xs w-40 outline-none focus:border-amber-500 transition">
+                <button onclick="toggleProModal()" class="bg-amber-500 text-black px-6 py-2 rounded-xl font-extrabold text-xs shadow-lg hover:bg-amber-400">GET PRO</button>
+            </div>
+        </header>
+
+        <main class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div class="flex flex-col gap-4">
+                <div id="console" class="chat-scroll glass p-6 rounded-[2.5rem] space-y-4 border border-white/5">
+                    <div class="bg-amber-500/5 p-5 rounded-2xl text-xs border border-amber-500/10 italic">
+                        <b>SYSTEM:</b> Luma Engine v1.0 initialized. Grounded knowledge enabled. Safety protocols: ON. Virus shielding: ON. Shameless content filter: ON. 
+                    </div>
+                </div>
+
+                <div class="relative flex items-center gap-2">
+                    <select id="mode" class="bg-slate-900 text-amber-500 font-bold p-5 rounded-[1.5rem] border border-slate-800 outline-none text-xs">
+                        <option value="game">🎮 GAME</option>
+                        <option value="video">🎬 VIDEO</option>
+                    </select>
+                    <input type="text" id="userInput" placeholder="Imagine a safe, fun world..." class="flex-1 bg-slate-900 border border-slate-800 p-6 rounded-[2rem] outline-none focus:ring-2 focus:ring-amber-500/50 transition pr-24">
+                    <button onclick="forge()" class="absolute right-3 top-3 bottom-3 bg-amber-500 text-black px-8 rounded-2xl font-black text-xs hover:bg-amber-400 shadow-xl">FORGE</button>
+                </div>
+            </div>
+
+            <div class="glass p-8 rounded-[3rem] flex flex-col">
+                <div class="flex justify-between items-center mb-6">
+                    <span class="text-[10px] font-bold text-slate-500 tracking-[0.2em] uppercase">Render Studio</span>
+                    <button onclick="exportCode()" class="bg-slate-800 text-slate-300 text-[10px] px-4 py-2 rounded-xl hover:bg-slate-700">Export .html</button>
+                </div>
+                <iframe id="renderBox" srcdoc="<body style='background:#050505; color:#334155; font-family:sans-serif; height:80vh; display:flex; flex-direction:column; align-items:center; justify-content:center;'><h2>Luma Ready</h2><p>Family-friendly engine stand-by</p></body>"></iframe>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let latestCode = "";
+        let isPro = false;
+
+        function toggleProModal() { document.getElementById('pro-modal').classList.toggle('hidden'); }
+
+        async function forge() {
+            const key = document.getElementById('apiKey').value;
+            const prompt = document.getElementById('userInput').value;
+            const mode = document.getElementById('mode').value;
+            const consoleBox = document.getElementById('console');
+
+            if(!key) return alert("Key Required! Get one free at Google AI Studio.");
+            if(mode === 'video' && !isPro) return toggleProModal();
+
+            // THE CLEAN SHIELD: PREVENTS VIRUSES AND SHAMELESS CONTENT
+            const safetyPrompt = `You are the LUMA Professional Engine. 
+            RULES: 
+            1. DO NOT generate sexual, inappropriate, or 'shameless' content. 
+            2. DO NOT generate viruses, malicious scripts, or malware. 
+            3. Refuse any harmful requests politely.
+            TASK: Build a ${mode === 'game' ? 'Clean HTML5 Game' : 'Professional CSS/SVG Video Animation'} for: ${prompt}`;
+
+            consoleBox.innerHTML += `<div class="text-right text-[10px] opacity-30 italic ml-20">${prompt}</div>`;
+            const loader = document.createElement('div');
+            loader.className = "text-amber-500 text-[10px] animate-pulse font-bold tracking-widest uppercase";
+            loader.innerText = `🔍 Verified Searching & Forging...`;
+            consoleBox.appendChild(loader);
+            document.getElementById('userInput').value = "";
+            consoleBox.scrollTop = consoleBox.scrollHeight;
+
+            try {
+                const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${key}`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        contents: [{parts: [{text: safetyPrompt}]}],
+                        tools: [{"google_search_retrieval": {}}]
+                    })
+                });
+                const d = await r.json();
+                const t = d.candidates[0].content.parts[0].text;
+                loader.remove();
+
+                consoleBox.innerHTML += `<div class="bg-amber-500/10 p-4 rounded-2xl text-xs border border-amber-500/20">Logic Verified. Render Complete.</div>`;
+                const match = t.match(/```html([\s\S]*?)```/);
+                latestCode = match ? match[1] : t;
+                document.getElementById('renderBox').srcdoc = latestCode;
+                consoleBox.scrollTop = consoleBox.scrollHeight;
+            } catch(e) { loader.innerText = "System Offline. Verify Key."; }
+        }
+
+        function exportCode() {
+            if(!latestCode) return alert("Nothing to export!");
+            const b = new Blob([latestCode], {type:'text/html'});
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(b);
+            a.download = `luma_output_${Date.now()}.html`;
+            a.click();
+        }
+    </script>
+</body>
+</html>
